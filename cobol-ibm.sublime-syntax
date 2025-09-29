@@ -1,0 +1,152 @@
+%YAML 1.2
+
+---
+name: COBOL - IBM
+file_extensions: [ cob, cbl, cobol]
+scope: source.cbl
+
+# *****************
+# *** Variables ***
+# *****************
+
+variables:
+
+# Numbers
+  
+  dec: '[0-9]+'
+  bin: '[01]+b'
+  oct: '[0-8]+o'
+  hex: '[0-9a-f]+h'
+  num: '({{dec}}|{{bin}}|{{oct}}|{{hex}})'
+
+  names: '[a-zA-Z][_a-zA-Z0-9\-]+'
+
+# *******************
+# *** Load Syntax ***
+# *******************
+
+contexts:
+
+  prototype:
+    - include: comments
+
+  main:
+    - include: strings
+    - include: reserved
+    - include: directives
+    - include: vars
+    - include: numbers
+    - include: others
+
+# ****************
+# *** Comments ***
+# ****************
+  
+  comments:
+    - match: '\*>'
+      scope: punctuation.definition.comment.cbl
+      push:
+        - meta_scope: comment.line.cbl
+        - match: $\n?
+          pop: true    
+  
+    - match: '\*>'
+      scope: punctuation.definition.comment.cbl
+      push:
+        - meta_scope: comment.line.cbl
+        - match: $\n?
+          pop: true
+
+# ***************
+# *** Strings ***
+# ***************
+
+  strings:
+    - match: '"'
+      scope: punctuation.definition.string.begin.cbl
+      push: inside_string
+
+  inside_string:
+    - meta_include_prototype: false   
+  
+    - meta_scope: string.quoted.double.cbl
+  
+    - match: '\\.'
+      scope: constant.character.escape.cbl
+  
+    - match: '"'
+      scope: punctuation.definition.string.end.cbl
+      pop: true
+
+# ************
+# *** Vars ***
+# ************
+  
+  vars:
+    - match: '(?i)({{dec}})\s+({{names}})\b'
+      captures:
+        1: constant.numeric.cbl
+        2: entity.name.function.cbl
+
+    - match: '(?i)({{names}})'
+      scope: variable.cbl
+
+# ***************
+# *** Numbers ***
+# ***************
+
+  numbers:
+    - match: '(?i){{num}}\b'
+      scope: constant.numeric.cbl
+
+# **************
+# *** Others ***
+# **************
+
+# **********************
+# *** Reserved Words ***
+# **********************
+  
+  reserved:
+    - match: '(?i)(identification|environment|data|procedure)\s+(division)'
+      scope: keyword.control.cbl
+
+    - match: '(?i)(file|linkage|working\-storage|input\-output)\s+(section)'
+      scope: keyword.control.cbl
+
+    - match: '(?i)(author|program\-id)'
+      scope: keyword.control.cbl
+
+    - match: '(?i)(date)\-(written|compiled)'
+      scope: keyword.control.cbl
+
+    - match: '(?i)\b(file\-control)\b'
+      scope: keyword.control.cbl
+
+    - match: '(?i)(fd)\s+({{names}})'
+      captures:
+        1: keyword.control.cbl
+        2: variable.parameter.cbl
+
+    - match: '(?i)(select)\s+({{names}})'
+      captures:
+        1: keyword.control.cbl
+        2: variable.parameter.cbl
+
+    - match: '(?i)(entry|goback)'
+      scope: keyword.control.cbl
+
+    - match: '(?i)(stop)\s+(run)'
+      scope: keyword.control.cbl
+
+    - match: '(?i)(open|close|input|output)'
+      scope: keyword.control.cbl
+
+    - match: '(?i)(pic|usage)'
+      scope: keyword.control.cbl
+
+    - match: '(?i)(binary-long)'
+      scope: variable.function.cbl
+
+    - match: '(?i)\b(fd|is|to|data|file|mode|status|select|access|record|assign|organization|sequential)\b'
+      scope: keyword.control.cbl
